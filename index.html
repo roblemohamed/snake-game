@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Snake Game</title>
+  <style>
+    body {
+      background: #222;
+      color: #fff;
+      font-family: sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      margin-bottom: 5px;
+    }
+    #score {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    canvas {
+      background: #000;
+      display: block;
+      margin: 0 auto;
+      border: 2px solid #fff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Snake Game</h1>
+  <div id="score">Score: 0</div>
+  <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const scoreDisplay = document.getElementById("score");
+    
+    // Game settings
+    const gridSize = 20;
+    const tileCount = canvas.width / gridSize;
+    let snake = [{ x: 10, y: 10 }];
+    let snakeLength = 5;
+    let vx = 0, vy = 0;
+    let score = 0;
+    
+    // Place food at a random grid position
+    let food = {
+      x: Math.floor(Math.random() * tileCount),
+      y: Math.floor(Math.random() * tileCount)
+    };
+
+    function updateGame() {
+      // If the snake is not moving, just draw the game state and wait for a key press.
+      if (vx === 0 && vy === 0) {
+        drawGame();
+        return;
+      }
+      
+      // Calculate new head position
+      const headX = snake[0].x + vx;
+      const headY = snake[0].y + vy;
+      
+      // Check for wall collision
+      if (headX < 0 || headX >= tileCount || headY < 0 || headY >= tileCount) {
+        return resetGame();
+      }
+      
+      // Check for collision with self
+      for (let i = 0; i < snake.length; i++) {
+        if (snake[i].x === headX && snake[i].y === headY) {
+          return resetGame();
+        }
+      }
+      
+      // Add new head to snake
+      snake.unshift({ x: headX, y: headY });
+      
+      // Check if food is eaten
+      if (headX === food.x && headY === food.y) {
+        score++;
+        snakeLength++;
+        scoreDisplay.innerHTML = "Score: " + score;
+        food = {
+          x: Math.floor(Math.random() * tileCount),
+          y: Math.floor(Math.random() * tileCount)
+        };
+      }
+      
+      // Remove tail if snake is too long
+      if (snake.length > snakeLength) {
+        snake.pop();
+      }
+      
+      drawGame();
+    }
+    
+    function drawGame() {
+      // Clear the canvas
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Draw snake (green)
+      ctx.fillStyle = "#00FF00";
+      snake.forEach(cell => {
+        ctx.fillRect(cell.x * gridSize, cell.y * gridSize, gridSize - 1, gridSize - 1);
+      });
+      
+      // Draw food (red)
+      ctx.fillStyle = "#FF0000";
+      ctx.fillRect(food.x * gridSize, food.y * gridSize, gridSize - 1, gridSize - 1);
+    }
+    
+    function resetGame() {
+      alert("Game Over! Your score was: " + score);
+      snake = [{ x: 10, y: 10 }];
+      snakeLength = 5;
+      vx = 0;
+      vy = 0;
+      score = 0;
+      scoreDisplay.innerHTML = "Score: " + score;
+      food = {
+        x: Math.floor(Math.random() * tileCount),
+        y: Math.floor(Math.random() * tileCount)
+      };
+    }
+    
+    // Listen for arrow key presses to control the snake
+    document.addEventListener("keydown", function(e) {
+      switch (e.key) {
+        case "ArrowUp":
+          if (vy !== 1) { vx = 0; vy = -1; }
+          break;
+        case "ArrowDown":
+          if (vy !== -1) { vx = 0; vy = 1; }
+          break;
+        case "ArrowLeft":
+          if (vx !== 1) { vx = -1; vy = 0; }
+          break;
+        case "ArrowRight":
+          if (vx !== -1) { vx = 1; vy = 0; }
+          break;
+      }
+    });
+    
+    // Start the game loop
+    setInterval(updateGame, 100);
+  </script>
+</body>
+</html>
